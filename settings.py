@@ -1,0 +1,38 @@
+
+ROWS = 4
+COLS = 4
+
+WIDTH = 500
+HEIGHT = 600
+
+FPS = 60
+
+CELL_SIZE = 100
+CELL_GAP = 10
+
+GRID_WIDTH = COLS * CELL_SIZE + (COLS + 1) * CELL_GAP
+GRID_HEIGHT = ROWS * CELL_SIZE + (ROWS + 1) * CELL_GAP
+
+GRID_X = (WIDTH - GRID_WIDTH) // 2
+GRID_Y = (HEIGHT - GRID_HEIGHT) // 2
+
+BG_COLOR = (250, 248, 239)
+CELL_COLOR = (205, 193, 180)
+
+TEXT_COLOR = (119, 110, 101)
+SCORE_COLOR = (119, 110, 101)
+
+TILE_COLORS = {
+    0: (205, 193, 180),
+    2: (238, 228, 218),
+    4: (237, 224, 200),
+    8: (242, 177, 121),
+    16: (245, 149, 99),
+    32: (246, 124, 95),
+    64: (246, 94, 59),
+    128: (237, 207, 114),
+    256: (237, 204, 97),
+    512: (237, 200, 80),
+    1024: (237, 197, 63),
+    2048: (237, 194, 46)
+}
