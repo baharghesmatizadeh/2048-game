@@ -30,6 +30,7 @@ game_state = "login"
 name_input = ""
 player_name = ""
 personal_best = 0
+best_tile = 0
 
 grid = []
 score = 0
@@ -297,10 +298,10 @@ def draw_login_screen():
             center=True
         )
 
-
 def start_game():
     global player_name
     global personal_best
+    global best_tile
     global grid
     global score
     global game_over
@@ -314,6 +315,8 @@ def start_game():
 
     personal_best = get_personal_best(player_name)
 
+    best_tile = 0
+
     grid = create_grid()
     score = 0
     game_over = False
@@ -323,8 +326,6 @@ def start_game():
     add_tile()
 
     game_state = "game"
-
-
 # -------------------- MOVEMENT CALCULATION --------------------
 
 def calculate_move(direction):
@@ -511,15 +512,15 @@ def animate_move(animations):
 # -------------------- HIGH SCORE --------------------
 
 def check_new_record():
-    global personal_best
+    global best_tile
 
-    if score > personal_best:
-        personal_best = score
+    current_best_tile = max(
+        max(row) for row in grid
+    )
 
-        update_score(player_name, score)
-
+    if current_best_tile > best_tile:
+        best_tile = current_best_tile
         create_confetti()
-
 
 # -------------------- CONFETTI --------------------
 
