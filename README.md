@@ -1,10 +1,9 @@
 
 # 2048 Game
-
-A Python-based implementation of the classic 2048 puzzle game, built with Pygame.
-
-Combine matching numbered tiles, reach higher values, beat your personal records, and compete for a place on the leaderboard!
-
+This is a Python‑based implementation of the 2048 puzzle game, made with pygame.
+It lets you play the 2048 puzzle game on your computer using keyboard controls.
+In the 2048 puzzle game you combine matching numbered tiles, move tiles to reach values and try to beat your own personal records.
+Finally, compete for a place on the leaderboard and show off your skill.
 ## Features
 
 - **Smooth Tile Animations:** Animated tile movements in all four directions.
