@@ -1,11 +1,11 @@
 
-# 🎮 2048 Game
+# 2048 Game
 
 A Python-based implementation of the classic 2048 puzzle game, built with Pygame.
 
 Combine matching numbered tiles, reach higher values, beat your personal records, and compete for a place on the leaderboard!
 
-## ✨ Features
+## Features
 
 - **Smooth Tile Animations:** Animated tile movements in all four directions.
 - **Tile Merging:** Combine matching tiles to create higher values.
@@ -17,13 +17,8 @@ Combine matching numbered tiles, reach higher values, beat your personal records
 - **Restart Option:** Restart the game using the Restart button or the `R` key.
 - **Game Over Detection:** Automatically detect when no more moves are possible.
 
-## 🛠️ Technologies
 
-- Python
-- Pygame
-- JSON
-
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 2048-game/
@@ -36,7 +31,7 @@ Combine matching numbered tiles, reach higher values, beat your personal records
 └── requirements.txt     # Project dependencies
 ```
 
-## ⚙️ Installation
+##  Installation
 
 ### 1. Clone the repository
 
@@ -76,7 +71,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## ▶️ How to Run
+##  How to Run
 
 Start the game with:
 
@@ -86,7 +81,7 @@ python main.py
 
 Enter your player name and click **START GAME** to begin!
 
-## 🎯 Controls
+##  Controls
 
 | Key / Action | Function |
 |---|---|
@@ -97,7 +92,7 @@ Enter your player name and click **START GAME** to begin!
 | R | Restart the game |
 | Mouse Click | Use the Restart button |
 
-## 🏆 Leaderboard
+##  Leaderboard
 
 The game stores player records in a JSON file.
 
@@ -106,17 +101,11 @@ The game stores player records in a JSON file.
 - The leaderboard ranks players by their highest scores.
 - Records remain saved between game sessions.
 
-## 🎉 Milestone Celebration
 
-Reach a new tile milestone and enjoy a colorful confetti animation!
-
-## 🚀 Future Improvements
+##  Future Improvements
 
 - Add sound effects and background music.
 - Improve the visual design and user interface.
 - Add more animation effects.
 - Introduce additional game modes.
 
----
-
-**Built with Python and Pygame ❤️**
