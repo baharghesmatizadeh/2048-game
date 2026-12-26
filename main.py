@@ -16,14 +16,13 @@ from leaderboard import (
 pygame.init()
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("NEON 2048 // CYBER GLITCH")
+pygame.display.set_caption("2048 Game")
 
 clock = pygame.time.Clock()
 
 font = pygame.font.SysFont("arial", 30, bold=True)
-small_font = pygame.font.SysFont("arial", 18, bold=True)
+small_font = pygame.font.SysFont("arial", 18)
 title_font = pygame.font.SysFont("arial", 55, bold=True)
-tile_font_cache = {}
 
 running = True
 game_state = "login"
@@ -31,125 +30,29 @@ game_state = "login"
 name_input = ""
 player_name = ""
 personal_best = 0
-best_tile = 0
 
 grid = []
 score = 0
 game_over = False
 
+restart_rect = pygame.Rect(WIDTH - 140, 15, 115, 40)
+start_rect = pygame.Rect(150, 260, 200, 50)
+
 confetti = []
 
-# Buttons
-restart_rect = pygame.Rect(WIDTH - 155, 105, 125, 42)
-start_rect = pygame.Rect(190, 275, 220, 55)
-input_rect = pygame.Rect(130, 210, 340, 48)
-
-# Confetti colors
 CONFETTI_COLORS = [
-    NEON_CYAN,
-    NEON_PURPLE,
-    NEON_PINK,
-    WHITE,
-    (255, 220, 70)
+    (255, 80, 80),
+    (255, 200, 50),
+    (80, 200, 120),
+    (80, 160, 255),
+    (200, 100, 255),
+    (255, 120, 200)
 ]
 
-
-# -------------------- BACKGROUND EFFECTS --------------------
-
-def draw_background():
-    screen.fill(BG_COLOR)
-
-    # Subtle digital grid
-    for x in range(0, WIDTH, 30):
-        pygame.draw.line(
-            screen,
-            (17, 15, 35),
-            (x, 0),
-            (x, HEIGHT),
-            1
-        )
-
-    for y in range(0, HEIGHT, 30):
-        pygame.draw.line(
-            screen,
-            (17, 15, 35),
-            (0, y),
-            (WIDTH, y),
-            1
-        )
-
-    # Decorative neon lines
-    pygame.draw.line(
-        screen,
-        NEON_PURPLE,
-        (25, 165),
-        (WIDTH - 25, 165),
-        1
-    )
-
-    pygame.draw.line(
-        screen,
-        NEON_CYAN,
-        (25, 170),
-        (WIDTH - 25, 170),
-        1
-    )
+ANIMATION_DURATION = 180
 
 
-def draw_glitch_title():
-    title = "NEON 2048"
-
-    # Colored shadow layers
-    draw_text(
-        title,
-        title_font,
-        NEON_PINK,
-        WIDTH // 2 - 3,
-        65,
-        center=True
-    )
-
-    draw_text(
-        title,
-        title_font,
-        NEON_CYAN,
-        WIDTH // 2 + 3,
-        65,
-        center=True
-    )
-
-    draw_text(
-        title,
-        title_font,
-        WHITE,
-        WIDTH // 2,
-        65,
-        center=True
-    )
-
-    draw_text(
-        "// CYBER GLITCH SYSTEM",
-        small_font,
-        NEON_PURPLE,
-        WIDTH // 2,
-        112,
-        center=True
-    )
-
-
-def draw_glitch_lines():
-    # Decorative scan lines
-    for y in range(0, HEIGHT, 5):
-        pygame.draw.line(
-            screen,
-            (14, 12, 28),
-            (0, y),
-            (WIDTH, y),
-            1
-        )
-
-
-# -------------------- TEXT --------------------
+# -------------------- TEXT AND BUTTONS --------------------
 
 def draw_text(text, font_type, color, x, y, center=False):
     image = font_type.render(str(text), True, color)
@@ -163,37 +66,19 @@ def draw_text(text, font_type, color, x, y, center=False):
     screen.blit(image, rect)
 
 
-# -------------------- BUTTONS --------------------
-
 def draw_button(rect, text):
     mouse_pos = pygame.mouse.get_pos()
 
-    hovered = rect.collidepoint(mouse_pos)
-
     color = (
         BUTTON_HOVER_COLOR
-        if hovered
+        if rect.collidepoint(mouse_pos)
         else BUTTON_COLOR
-    )
-
-    border_color = (
-        NEON_PINK
-        if hovered
-        else NEON_CYAN
     )
 
     pygame.draw.rect(
         screen,
         color,
         rect,
-        border_radius=8
-    )
-
-    pygame.draw.rect(
-        screen,
-        border_color,
-        rect,
-        width=2,
         border_radius=8
     )
 
@@ -207,7 +92,7 @@ def draw_button(rect, text):
     )
 
 
-# -------------------- GRID --------------------
+# -------------------- GRID FUNCTIONS --------------------
 
 def create_grid():
     return [[0 for _ in range(COLS)] for _ in range(ROWS)]
@@ -229,67 +114,42 @@ def add_tile():
 # -------------------- TILE DRAWING --------------------
 
 def draw_tile_at(value, x, y):
-    color = TILE_COLORS.get(value, (255, 35, 135))
+    color = TILE_COLORS.get(value, (60, 58, 50))
 
-    tile_rect = pygame.Rect(
-        int(x),
-        int(y),
-        CELL_SIZE,
-        CELL_SIZE
-    )
-
-    # Dark tile background
     pygame.draw.rect(
         screen,
         color,
-        tile_rect,
-        border_radius=9
-    )
-
-    # Neon border
-    border_color = NEON_CYAN
-
-    if value >= 128:
-        border_color = NEON_PINK
-
-    if value >= 512:
-        border_color = NEON_PURPLE
-
-    pygame.draw.rect(
-        screen,
-        border_color,
-        tile_rect,
-        width=2,
-        border_radius=9
+        (int(x), int(y), CELL_SIZE, CELL_SIZE),
+        border_radius=7
     )
 
     if value == 0:
         return
 
-    text_color = WHITE
+    text_color = (119, 110, 101)
+
+    if value >= 8:
+        text_color = (255, 255, 255)
 
     size = 38
 
     if value >= 1024:
-        size = 26
+        size = 27
     elif value >= 128:
         size = 32
 
-    if size not in tile_font_cache:
-        tile_font_cache[size] = pygame.font.SysFont(
-            "arial",
-            size,
-            bold=True
-        )
-
-    current_font = tile_font_cache[size]
+    tile_font = pygame.font.SysFont(
+        "arial",
+        size,
+        bold=True
+    )
 
     draw_text(
         value,
-        current_font,
+        tile_font,
         text_color,
-        tile_rect.centerx,
-        tile_rect.centery,
+        x + CELL_SIZE // 2,
+        y + CELL_SIZE // 2,
         center=True
     )
 
@@ -301,26 +161,11 @@ def draw_grid():
             x = GRID_X + col * (CELL_SIZE + CELL_GAP)
             y = GRID_Y + row * (CELL_SIZE + CELL_GAP)
 
-            rect = pygame.Rect(
-                x,
-                y,
-                CELL_SIZE,
-                CELL_SIZE
-            )
-
             pygame.draw.rect(
                 screen,
                 CELL_COLOR,
-                rect,
-                border_radius=9
-            )
-
-            pygame.draw.rect(
-                screen,
-                (65, 35, 95),
-                rect,
-                width=1,
-                border_radius=9
+                (x, y, CELL_SIZE, CELL_SIZE),
+                border_radius=7
             )
 
 
@@ -337,60 +182,68 @@ def draw_tiles():
                 draw_tile_at(value, x, y)
 
 
-# -------------------- SCORE --------------------
-
 def draw_score():
     draw_text(
-        f"SCORE  {score}",
+        f"Score: {score}",
         small_font,
-        NEON_CYAN,
-        35,
-        112
+        SCORE_COLOR,
+        25,
+        25
     )
 
     draw_text(
-        f"BEST  {personal_best}",
+        f"Best: {personal_best}",
         small_font,
-        NEON_PINK,
-        245,
-        112
+        SCORE_COLOR,
+        25,
+        48
     )
 
 
 # -------------------- LOGIN SCREEN --------------------
 
 def draw_login_screen():
-    draw_background()
-    draw_glitch_title()
+    screen.fill(BG_COLOR)
 
     draw_text(
-        "PLAYER IDENTIFICATION",
-        font,
-        NEON_CYAN,
+        "2048",
+        title_font,
+        TEXT_COLOR,
         WIDTH // 2,
-        180,
+        90,
         center=True
     )
 
+    draw_text(
+        "Enter your name",
+        font,
+        TEXT_COLOR,
+        WIDTH // 2,
+        170,
+        center=True
+    )
+
+    input_rect = pygame.Rect(100, 205, 300, 45)
+
     pygame.draw.rect(
         screen,
-        (20, 16, 40),
+        (255, 255, 255),
         input_rect,
         border_radius=8
     )
 
     pygame.draw.rect(
         screen,
-        NEON_PURPLE,
+        CELL_COLOR,
         input_rect,
         width=2,
         border_radius=8
     )
 
     draw_text(
-        name_input if name_input else "Enter your name...",
+        name_input,
         small_font,
-        WHITE if name_input else (130, 120, 155),
+        TEXT_COLOR,
         input_rect.centerx,
         input_rect.centery,
         center=True
@@ -399,11 +252,11 @@ def draw_login_screen():
     draw_button(start_rect, "START GAME")
 
     draw_text(
-        "// TOP PLAYERS",
+        "LEADERBOARD",
         font,
-        NEON_PINK,
+        TEXT_COLOR,
         WIDTH // 2,
-        385,
+        350,
         center=True
     )
 
@@ -411,48 +264,43 @@ def draw_login_screen():
 
     if not top_players:
         draw_text(
-            "NO DATA FOUND",
+            "No scores yet!",
             small_font,
-            NEON_PURPLE,
+            TEXT_COLOR,
             WIDTH // 2,
-            440,
+            400,
             center=True
         )
 
     else:
         for index, (name, high_score) in enumerate(top_players):
-
-            line = f"{index + 1}. {name}  //  {high_score}"
+            line = f"{index + 1}. {name} - {high_score}"
 
             draw_text(
                 line,
                 small_font,
-                WHITE,
+                TEXT_COLOR,
                 WIDTH // 2,
-                435 + index * 35,
+                395 + index * 30,
                 center=True
             )
 
     if name_input.strip():
-
         old_best = get_personal_best(name_input.strip())
 
         draw_text(
-            f"PREVIOUS BEST: {old_best}",
+            f"Your previous best: {old_best}",
             small_font,
-            NEON_CYAN,
+            TEXT_COLOR,
             WIDTH // 2,
-            645,
+            560,
             center=True
         )
-
-    draw_glitch_lines()
 
 
 def start_game():
     global player_name
     global personal_best
-    global best_tile
     global grid
     global score
     global game_over
@@ -465,8 +313,6 @@ def start_game():
         return
 
     personal_best = get_personal_best(player_name)
-
-    best_tile = 0
 
     grid = create_grid()
     score = 0
@@ -491,6 +337,8 @@ def calculate_move(direction):
 
         positions = []
 
+        # Get positions in the direction of movement
+
         for position_index in range(COLS):
 
             if direction == "LEFT":
@@ -505,17 +353,21 @@ def calculate_move(direction):
                 row = position_index
                 col = line_index
 
-            else:
+            else:  # DOWN
                 row = ROWS - 1 - position_index
                 col = line_index
 
             positions.append((row, col))
+
+        # Collect non-empty tiles
 
         tiles = []
 
         for row, col in positions:
             if grid[row][col] != 0:
                 tiles.append((grid[row][col], row, col))
+
+        # Merge tiles and calculate destinations
 
         index = 0
         destination_index = 0
@@ -542,6 +394,8 @@ def calculate_move(direction):
                 new_grid[destination_row][destination_col] = merged_value
 
                 gained_score += merged_value
+
+                # Both tiles move to the same destination
 
                 animations.append({
                     "value": value,
@@ -576,7 +430,7 @@ def calculate_move(direction):
     return changed, new_grid, animations, gained_score
 
 
-# -------------------- ANIMATION --------------------
+# -------------------- SMOOTH MOVEMENT ANIMATION --------------------
 
 def animate_move(animations):
     global running
@@ -586,6 +440,7 @@ def animate_move(animations):
     while True:
 
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
                 running = False
                 return
@@ -596,9 +451,12 @@ def animate_move(animations):
 
         progress = min(elapsed / ANIMATION_DURATION, 1)
 
+        # Smooth movement using ease-out interpolation
+
         smooth_progress = 1 - (1 - progress) ** 3
 
-        draw_background()
+        screen.fill(BG_COLOR)
+
         draw_score()
         draw_grid()
 
@@ -637,12 +495,10 @@ def animate_move(animations):
                 current_y
             )
 
-        draw_button(restart_rect, "RESTART")
+        draw_button(restart_rect, "Restart")
 
         update_confetti()
         draw_confetti()
-
-        draw_glitch_lines()
 
         pygame.display.flip()
 
@@ -652,17 +508,16 @@ def animate_move(animations):
             break
 
 
-# -------------------- HIGH SCORE AND TILE MILESTONE --------------------
+# -------------------- HIGH SCORE --------------------
 
 def check_new_record():
-    global best_tile
+    global personal_best
 
-    current_best_tile = max(
-        max(row) for row in grid
-    )
+    if score > personal_best:
+        personal_best = score
 
-    if current_best_tile > best_tile:
-        best_tile = current_best_tile
+        update_score(player_name, score)
+
         create_confetti()
 
 
@@ -741,35 +596,35 @@ def check_game_over():
 def draw_game_over():
     overlay = pygame.Surface((WIDTH, HEIGHT))
 
-    overlay.set_alpha(190)
-    overlay.fill((5, 3, 15))
+    overlay.set_alpha(180)
+    overlay.fill((0, 0, 0))
 
     screen.blit(overlay, (0, 0))
 
     draw_text(
-        "SYSTEM FAILURE",
+        "GAME OVER",
         title_font,
-        NEON_PINK,
+        (255, 255, 255),
         WIDTH // 2,
-        HEIGHT // 2 - 65,
+        HEIGHT // 2 - 60,
         center=True
     )
 
     draw_text(
-        f"FINAL SCORE: {score}",
+        f"Final Score: {score}",
         font,
-        NEON_CYAN,
+        (255, 255, 255),
         WIDTH // 2,
         HEIGHT // 2,
         center=True
     )
 
     draw_text(
-        "PRESS R TO RESTART",
+        "Press R or click Restart",
         small_font,
-        WHITE,
+        (255, 255, 255),
         WIDTH // 2,
-        HEIGHT // 2 + 60,
+        HEIGHT // 2 + 55,
         center=True
     )
 
@@ -794,8 +649,7 @@ def restart_game():
 # -------------------- MAIN DRAWING --------------------
 
 def draw_game():
-    draw_background()
-    draw_glitch_title()
+    screen.fill(BG_COLOR)
 
     draw_score()
     draw_grid()
@@ -804,10 +658,9 @@ def draw_game():
     if game_over:
         draw_game_over()
 
-    draw_button(restart_rect, "RESTART")
+    draw_button(restart_rect, "Restart")
 
     draw_confetti()
-    draw_glitch_lines()
 
 
 # -------------------- MAIN LOOP --------------------
@@ -889,10 +742,6 @@ while running:
 
                             check_new_record()
 
-                            if score > personal_best:
-                                personal_best = score
-                                update_score(player_name, score)
-
                             game_over = check_game_over()
 
     if not running:
@@ -910,3 +759,4 @@ while running:
 
 
 pygame.quit()
+ 
