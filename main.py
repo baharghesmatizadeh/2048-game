@@ -7,7 +7,10 @@ from settings import *
 from leaderboard import (
     get_personal_best,
     get_top_players,
-    update_score
+    update_score,
+    start_session,
+    get_unlocked_tiles,
+    unlock_tile
 )
 
 
@@ -30,10 +33,16 @@ game_state = "login"
 name_input = ""
 player_name = ""
 personal_best = 0
+previous_best = 0
 
 grid = []
 score = 0
 game_over = False
+
+# Session variables
+first_session = False
+high_score_beaten = False
+pending_new_tiles = set()
 
 restart_rect = pygame.Rect(WIDTH - 140, 15, 115, 40)
 start_rect = pygame.Rect(150, 260, 200, 50)
@@ -50,6 +59,12 @@ CONFETTI_COLORS = [
 ]
 
 ANIMATION_DURATION = 180
+
+# Notification system
+notification_queue = []
+current_notification = None
+notification_end_time = 0
+NOTIFICATION_DURATION = 2200
 
 
 # -------------------- TEXT AND BUTTONS --------------------
@@ -92,6 +107,71 @@ def draw_button(rect, text):
     )
 
 
+# -------------------- NOTIFICATIONS --------------------
+
+def show_notification(message):
+    global current_notification
+    global notification_end_time
+
+    notification_queue.append(message)
+
+    if current_notification is None:
+        current_notification = notification_queue.pop(0)
+        notification_end_time = (
+            pygame.time.get_ticks() + NOTIFICATION_DURATION
+        )
+
+
+def draw_notification():
+    global current_notification
+    global notification_end_time
+
+    current_time = pygame.time.get_ticks()
+
+    if current_notification is not None:
+
+        if current_time >= notification_end_time:
+            current_notification = None
+
+    if current_notification is None and notification_queue:
+
+        current_notification = notification_queue.pop(0)
+
+        notification_end_time = (
+            current_time + NOTIFICATION_DURATION
+        )
+
+    if current_notification is None:
+        return
+
+    message_font = pygame.font.SysFont(
+        "arial",
+        17,
+        bold=True
+    )
+
+    message_surface = message_font.render(
+        current_notification,
+        True,
+        (255, 255, 255)
+    )
+
+    message_rect = message_surface.get_rect(
+        midtop=(WIDTH // 2, 70)
+    )
+
+    background_rect = message_rect.inflate(24, 16)
+
+    pygame.draw.rect(
+        screen,
+        BUTTON_COLOR,
+        background_rect,
+        border_radius=8
+    )
+
+    screen.blit(message_surface, message_rect)
+
+
 # -------------------- GRID FUNCTIONS --------------------
 
 def create_grid():
@@ -109,6 +189,75 @@ def add_tile():
     if empty_cells:
         row, col = random.choice(empty_cells)
         grid[row][col] = random.choice([2, 2, 2, 4])
+
+
+def get_max_tile():
+    if not grid:
+        return 0
+
+    return max(max(row) for row in grid)
+
+
+# -------------------- TILE UNLOCK SYSTEM --------------------
+
+def check_tile_milestones():
+    global pending_new_tiles
+
+    unlocked_tiles = set(get_unlocked_tiles(player_name))
+
+    current_max = get_max_tile()
+
+    tile_value = 2
+
+    # Check every power-of-two tile reached.
+    while tile_value <= current_max:
+
+        if (
+            tile_value not in unlocked_tiles
+            and tile_value not in pending_new_tiles
+        ):
+
+            # First-ever session:
+            # Unlock every milestone immediately.
+            #
+            # Later sessions:
+            # Unlock immediately only after beating
+            # the previous high score.
+
+            if first_session or high_score_beaten:
+
+                if unlock_tile(player_name, tile_value):
+
+                    create_confetti()
+
+                    show_notification(
+                        f"{tile_value} MILESTONE UNLOCKED!"
+                    )
+
+            else:
+
+                # Remember the milestone until the
+                # previous high score is beaten.
+                pending_new_tiles.add(tile_value)
+
+        tile_value *= 2
+
+    # Release all pending milestones once the
+    # previous high score has been beaten.
+
+    if high_score_beaten and pending_new_tiles:
+
+        for tile_value in sorted(pending_new_tiles):
+
+            if unlock_tile(player_name, tile_value):
+
+                create_confetti()
+
+                show_notification(
+                    f"{tile_value} MILESTONE UNLOCKED!"
+                )
+
+        pending_new_tiles.clear()
 
 
 # -------------------- TILE DRAWING --------------------
@@ -301,11 +450,18 @@ def draw_login_screen():
 def start_game():
     global player_name
     global personal_best
+    global previous_best
     global grid
     global score
     global game_over
     global confetti
     global game_state
+    global first_session
+    global high_score_beaten
+    global pending_new_tiles
+    global notification_queue
+    global current_notification
+    global notification_end_time
 
     player_name = name_input.strip()
 
@@ -313,6 +469,21 @@ def start_game():
         return
 
     personal_best = get_personal_best(player_name)
+
+    # Remember the high score from the beginning
+    # of this session.
+    previous_best = personal_best
+
+    # Start a new session only when entering
+    # from the login screen.
+    first_session = start_session(player_name)
+
+    high_score_beaten = False
+    pending_new_tiles = set()
+
+    notification_queue = []
+    current_notification = None
+    notification_end_time = 0
 
     grid = create_grid()
     score = 0
@@ -323,6 +494,10 @@ def start_game():
     add_tile()
 
     game_state = "game"
+
+    # First session milestones can unlock immediately,
+    # including the starting tiles.
+    check_tile_milestones()
 
 
 # -------------------- MOVEMENT CALCULATION --------------------
@@ -499,6 +674,7 @@ def animate_move(animations):
 
         update_confetti()
         draw_confetti()
+        draw_notification()
 
         pygame.display.flip()
 
@@ -512,13 +688,24 @@ def animate_move(animations):
 
 def check_new_record():
     global personal_best
+    global high_score_beaten
 
+    # Celebrate only once per session when the
+    # score first exceeds the previous best.
+    if score > previous_best and not high_score_beaten:
+
+        high_score_beaten = True
+
+        create_confetti()
+
+        show_notification("NEW HIGH SCORE!")
+
+    # Update the saved personal best whenever needed.
     if score > personal_best:
+
         personal_best = score
 
         update_score(player_name, score)
-
-        create_confetti()
 
 
 # -------------------- CONFETTI --------------------
@@ -526,13 +713,15 @@ def check_new_record():
 def create_confetti():
     global confetti
 
-    for _ in range(180):
+    # A smaller burst with faster particles so
+    # the game remains visible.
+    for _ in range(55):
 
         particle = {
             "x": random.randint(0, WIDTH),
-            "y": random.randint(-HEIGHT, 0),
-            "speed": random.uniform(2, 4),
-            "size": random.randint(5, 9),
+            "y": random.randint(-80, 0),
+            "speed": random.uniform(5, 8),
+            "size": random.randint(4, 7),
             "color": random.choice(CONFETTI_COLORS),
             "angle": random.uniform(0, math.pi * 2),
             "rotation": random.uniform(-0.15, 0.15)
@@ -642,8 +831,17 @@ def restart_game():
     game_over = False
     confetti = []
 
+    # IMPORTANT:
+    # Do not reset high_score_beaten,
+    # previous_best, first_session,
+    # or pending_new_tiles here.
+    #
+    # Restarting is still the same session.
+
     add_tile()
     add_tile()
+
+    check_tile_milestones()
 
 
 # -------------------- MAIN DRAWING --------------------
@@ -661,6 +859,7 @@ def draw_game():
     draw_button(restart_rect, "Restart")
 
     draw_confetti()
+    draw_notification()
 
 
 # -------------------- MAIN LOOP --------------------
@@ -742,6 +941,8 @@ while running:
 
                             check_new_record()
 
+                            check_tile_milestones()
+
                             game_over = check_game_over()
 
     if not running:
@@ -759,4 +960,3 @@ while running:
 
 
 pygame.quit()
- 
