@@ -1,110 +1,136 @@
+# 🎮 2048 Game
 
-# 2048 Game
-This is a Python‑based implementation of the 2048 puzzle game, made with pygame.
-It lets you play the 2048 puzzle game on your computer using keyboard controls.
-In the 2048 puzzle game you combine matching numbered tiles, move tiles to reach values and try to beat your own personal records.
-Finally, compete for a place on the leaderboard and show off your skill.
-## Features
+A classic **2048 puzzle game** built with Python and Pygame, featuring smooth tile animations, a persistent leaderboard, personal high scores, and a milestone celebration system.
 
-- **Smooth Tile Animations:** Animated tile movements in all four directions.
-- **Tile Merging:** Combine matching tiles to create higher values.
-- **Player Profiles:** Enter your name before starting a game.
-- **Personal High Score:** Keep track of your best score.
-- **Leaderboard:** View the top players ranked by their highest scores.
-- **Persistent Data:** Save player scores using JSON.
-- **Confetti Animation:** Celebrate reaching new tile milestones!
-- **Restart Option:** Restart the game using the Restart button or the `R` key.
-- **Game Over Detection:** Automatically detect when no more moves are possible.
+## ✨ Features
 
+- **Classic 2048 Gameplay** – Combine matching numbered tiles to reach higher values.
+- **Smooth Animations** – Tiles slide smoothly when moving and merging.
+- **Score Tracking** – Track your current score and personal best.
+- **Persistent Leaderboard** – Save the top 5 players and their highest scores.
+- **Player Profiles** – Enter your name to track your individual progress.
+- **High Score Celebration** – Get a confetti celebration and notification when you beat your previous personal best.
+- **Tile Milestones** – Unlock tile values such as 2, 4, 8, 16, 32, 64, 128, 256, 512, and beyond.
+- **Milestone Notifications** – Receive a popup when you unlock a new tile milestone.
+- **First-Session Rewards** – Unlock milestones immediately during your first game session.
+- **Persistent Progress** – Your high scores and unlocked milestones are saved between sessions.
+- **Restart Option** – Restart your current game whenever you want.
 
-##  Project Structure
+## 🕹️ Controls
 
-```text
-2048-game/
-│
-├── main.py              # Main game logic and interface
-├── settings.py          # Game settings, dimensions, and colors
-├── leaderboard.py       # Player scores and leaderboard management
-├── leaderboard.json     # Saved player records (created automatically)
-│
-└── requirements.txt     # Project dependencies
-```
-
-##  Installation
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR-USERNAME/2048-game.git
-```
-
-### 2. Navigate to the project folder
-
-```bash
-cd 2048-game
-```
-
-### 3. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-### 4. Activate the virtual environment
-
-**Windows:**
-
-```bash
-venv\Scripts\activate
-```
-
-**Linux / macOS:**
-
-```bash
-source venv/bin/activate
-```
-
-### 5. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-##  How to Run
-
-Start the game with:
-
-```bash
-python main.py
-```
-
-Enter your player name and click **START GAME** to begin!
-
-##  Controls
-
-| Key / Action | Function |
+| Key | Action |
 |---|---|
 | ↑ | Move tiles up |
 | ↓ | Move tiles down |
 | ← | Move tiles left |
 | → | Move tiles right |
-| R | Restart the game |
-| Mouse Click | Use the Restart button |
+| R | Restart game |
 
-##  Leaderboard
+You can also click the Restart button in the game window.
 
-The game stores player records in a JSON file.
+## 🛠️ Technologies Used
 
-- Each player has a personal high score.
-- Returning players can view their previous best score.
-- The leaderboard ranks players by their highest scores.
-- Records remain saved between game sessions.
+- Python
+- Pygame
+- JSON
+- Random
+- Math
 
+## 📁 Project Structure
 
-##  Future Improvements
+```text
+2048/
+│
+├── main.py
+├── settings.py
+├── leaderboard.py
+├── leaderboard.json
+└── README.md
+```
 
-- Add sound effects and background music.
-- Improve the visual design and user interface.
-- Add more animation effects.
-- Introduce additional game modes.
+**File descriptions:**
 
+- `main.py` – Contains the game loop, gameplay mechanics, tile movement, animations, and celebration system.
+- `settings.py` – Stores game dimensions, colors, tile sizes, and other configuration settings.
+- `leaderboard.py` – Handles player scores, leaderboard data, game sessions, and unlocked milestones.
+- `leaderboard.json` – Stores player progress and leaderboard data. It is generated automatically when the game saves data.
+
+## 🚀 Installation
+
+### 1. Clone the repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+### 2. Navigate to the project folder
+
+```bash
+cd 2048
+```
+
+### 3. Create a virtual environment (optional)
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+**Windows:**
+```bash
+venv\Scripts\activate
+```
+
+**macOS / Linux:**
+```bash
+source venv/bin/activate
+```
+
+### 4. Install Pygame
+
+```bash
+pip install pygame
+```
+
+### 5. Run the game
+
+```bash
+python main.py
+```
+
+##  Milestone & Celebration System
+
+The game includes a milestone progression system alongside the traditional high-score system.
+
+**High Score Celebration**
+
+When a player exceeds their previous personal best, the game displays a `NEW HIGH SCORE!` notification and launches a confetti animation.
+
+**Tile Milestones**
+
+Players can unlock increasingly valuable tiles, starting from 2 and progressing through powers of two.
+
+- During the first game session, new milestones unlock immediately.
+- During later sessions, new milestones are saved as pending until the player beats their previous personal best.
+- Once unlocked, milestones remain saved for future sessions.
+
+##  Data Storage
+
+Player information is stored locally in a JSON file.
+
+The saved data includes:
+- Player names
+- Personal best scores
+- Unlocked tile milestones
+- Number of game sessions
+
+This allows progress to persist even after closing the game.
+
+##  Design
+
+The game uses the classic 2048-inspired visual style, with a warm cream background, brown interface elements, and colored number tiles.
+
+---
+
+**Built with python and pygame.** 🐍
