@@ -1,8 +1,10 @@
-# 🎮 2048 Game
+#  2048 Game
 
 A classic **2048 puzzle game** built with Python and Pygame, featuring smooth tile animations, a persistent leaderboard, personal high scores, and a milestone celebration system.
+The game uses the classic 2048-inspired visual style, with a warm cream background, brown interface elements, and colored number tiles.
 
-## ✨ Features
+
+##  Features
 
 - **Classic 2048 Gameplay** – Combine matching numbered tiles to reach higher values.
 - **Smooth Animations** – Tiles slide smoothly when moving and merging.
@@ -15,8 +17,9 @@ A classic **2048 puzzle game** built with Python and Pygame, featuring smooth ti
 - **First-Session Rewards** – Unlock milestones immediately during your first game session.
 - **Persistent Progress** – Your high scores and unlocked milestones are saved between sessions.
 - **Restart Option** – Restart your current game whenever you want.
+  
 
-## 🕹️ Controls
+##  Controls
 
 | Key | Action |
 |---|---|
@@ -28,7 +31,7 @@ A classic **2048 puzzle game** built with Python and Pygame, featuring smooth ti
 
 You can also click the Restart button in the game window.
 
-## 🛠️ Technologies Used
+##  Technologies Used
 
 - Python
 - Pygame
@@ -36,7 +39,7 @@ You can also click the Restart button in the game window.
 - Random
 - Math
 
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 2048/
@@ -44,18 +47,13 @@ You can also click the Restart button in the game window.
 ├── main.py
 ├── settings.py
 ├── leaderboard.py
+├── requirements.txt
 ├── leaderboard.json
+├── .gitignore
 └── README.md
 ```
 
-**File descriptions:**
-
-- `main.py` – Contains the game loop, gameplay mechanics, tile movement, animations, and celebration system.
-- `settings.py` – Stores game dimensions, colors, tile sizes, and other configuration settings.
-- `leaderboard.py` – Handles player scores, leaderboard data, game sessions, and unlocked milestones.
-- `leaderboard.json` – Stores player progress and leaderboard data. It is generated automatically when the game saves data.
-
-## 🚀 Installation
+##  Installation
 
 ### 1. Clone the repository
 
@@ -90,7 +88,7 @@ source venv/bin/activate
 ### 4. Install Pygame
 
 ```bash
-pip install pygame
+pip install -r requirements.txt
 ```
 
 ### 5. Run the game
@@ -115,22 +113,6 @@ Players can unlock increasingly valuable tiles, starting from 2 and progressing 
 - During later sessions, new milestones are saved as pending until the player beats their previous personal best.
 - Once unlocked, milestones remain saved for future sessions.
 
-##  Data Storage
 
-Player information is stored locally in a JSON file.
 
-The saved data includes:
-- Player names
-- Personal best scores
-- Unlocked tile milestones
-- Number of game sessions
 
-This allows progress to persist even after closing the game.
-
-##  Design
-
-The game uses the classic 2048-inspired visual style, with a warm cream background, brown interface elements, and colored number tiles.
-
----
-
-**Built with python and pygame.** 🐍
