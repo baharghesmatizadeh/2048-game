@@ -1,7 +1,10 @@
 #  2048 Game
+A classic **2048 puzzle game** made with Python and Pygame.
 
-A classic **2048 puzzle game** built with Python and Pygame, featuring smooth tile animations, a persistent leaderboard, personal high scores, and a milestone celebration system.
-The game uses the classic 2048-inspired visual style, with a warm cream background, brown interface elements, and colored number tiles.
+It has tile moves, a leaderboard that stays between plays, your own high scores saved and a celebration when you hit milestones.
+
+The background is a warm cream color. Buttons and borders are brown. The tiles show numbers in bright colors.
+
 
 
 ##  Features
@@ -29,15 +32,18 @@ The game uses the classic 2048-inspired visual style, with a warm cream backgrou
 | → | Move tiles right |
 | R | Restart game |
 
-You can also click the Restart button in the game window.
+You can also click on the Restart button in the game window.
 
-##  Technologies Used
+## 🖼️ Screenshots
+<div align="center">
+  <img src="assets/gameplay1.png" width="48%" />
+  <img src="assets/gameplay2.png" width="48%" />
+  <br>
+  <img src="assets/gameplay3.png" width="48%" />
+  <img src="assets/gameplay4.png" width="48%" />
+</div>
 
-- Python
-- Pygame
-- JSON
-- Random
-- Math
+
 
 ##  Project Structure
 
