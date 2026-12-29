@@ -54,7 +54,7 @@ You can also click on the Restart button in the game window.
 ├── settings.py
 ├── leaderboard.py
 ├── requirements.txt
-├── leaderboard.json
+├── README.md
 ├── .gitignore
 │
 ├── assets/
@@ -62,7 +62,8 @@ You can also click on the Restart button in the game window.
 │   ├── gameplay2.png
 │   ├── gameplay3.png
 │   ├── gameplay4.png
-└── README.md
+│
+└── leaderboard.json
 ```
 
 ##  Installation
