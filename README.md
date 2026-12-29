@@ -56,6 +56,12 @@ You can also click on the Restart button in the game window.
 ├── requirements.txt
 ├── leaderboard.json
 ├── .gitignore
+│
+├── assets/
+│   ├── gameplay1.png
+│   ├── gameplay2.png
+│   ├── gameplay3.png
+│   ├── gameplay4.png
 └── README.md
 ```
 
